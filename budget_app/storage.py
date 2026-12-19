@@ -1,0 +1,108 @@
+"""JSONL 저장소. 거래는 날짜와 ID 내림차순으로 저장한다."""
+from dataclasses import asdict
+from datetime import datetime
+import heapq
+import json
+import os
+from pathlib import Path
+import tempfile
+from typing import Iterable, Iterator
+from uuid import uuid4
+from zipfile import ZipFile, ZIP_DEFLATED
+
+from .models import AppError, Transaction
+
+DEFAULT_CATEGORIES = ("food", "transport", "rent", "salary", "etc")
+
+
+def atomic_write(path: Path, lines: Iterable[dict]) -> None:
+    """같은 폴더의 임시 파일을 완성한 뒤 교체해 중간 상태를 남기지 않는다."""
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="\n",
+                                         dir=path.parent, delete=False) as output:
+            temporary = Path(output.name)
+            for row in lines:
+                output.write(json.dumps(row, ensure_ascii=False) + "\n")
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None and temporary.exists():
+            temporary.unlink()
+
+
+class JsonLines:
+    def __init__(self, path: Path):
+        self.path = path
+
+    def rows(self) -> Iterator[dict]:
+        with self.path.open(encoding="utf-8") as source:
+            for number, line in enumerate(source, 1):
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                    if not isinstance(row, dict):
+                        raise ValueError
+                except ValueError:
+                    raise AppError(f"{self.path.name} {number}번째 줄을 읽을 수 없습니다. 백업 파일을 확인하세요.") from None
+                yield row
+
+    def replace(self, rows: Iterable[dict]) -> None:
+        atomic_write(self.path, rows)
+
+
+class TransactionRepository:
+    def __init__(self, path: Path):
+        self.file = JsonLines(path)
+
+    def iter_transactions(self) -> Iterator[Transaction]:
+        # 파일 자체가 최신순이므로 한 줄씩 읽어도 출력 순서가 유지된다.
+        for row in self.file.rows():
+            yield Transaction.from_record(row)
+
+    def find(self, transaction_id: str) -> Transaction:
+        for transaction in self.iter_transactions():
+            if transaction.id == transaction_id:
+                return transaction
+        raise AppError(f"거래 ID {transaction_id}가 없습니다. list로 ID를 확인하세요.")
+
+    def save(self, transaction: Transaction, replacing: str | None = None) -> None:
+        existing = (item for item in self.iter_transactions() if item.id != replacing)
+        ordered = heapq.merge(existing, (transaction,), key=lambda item: item.order_key, reverse=True)
+        self.file.replace(asdict(item) for item in ordered)
+
+    def delete(self, transaction_id: str) -> None:
+        self.find(transaction_id)
+        self.file.replace(asdict(item) for item in self.iter_transactions() if item.id != transaction_id)
+
+
+class DataStore:
+    def __init__(self, directory: Path):
+        self.directory = directory
+        directory.mkdir(parents=True, exist_ok=True)
+        initial = {
+            "transactions.jsonl": (),
+            "categories.jsonl": ({"name": name} for name in DEFAULT_CATEGORIES),
+            "budgets.jsonl": (),
+            "recurring.jsonl": (),
+        }
+        for name, rows in initial.items():
+            path = directory / name
+            if not path.exists():
+                atomic_write(path, rows)
+        self.transactions = TransactionRepository(directory / "transactions.jsonl")
+        self.categories = JsonLines(directory / "categories.jsonl")
+        self.budgets = JsonLines(directory / "budgets.jsonl")
+        self.recurring = JsonLines(directory / "recurring.jsonl")
+
+    def backup(self) -> Path:
+        folder = self.directory / "backups"
+        folder.mkdir(exist_ok=True)
+        name = datetime.now().strftime("%Y%m%d-%H%M%S-%f") + "-" + uuid4().hex[:8] + ".zip"
+        destination = folder / name
+        with ZipFile(destination, "x", ZIP_DEFLATED) as archive:
+            for filename in ("transactions.jsonl", "categories.jsonl", "budgets.jsonl", "recurring.jsonl"):
+                archive.write(self.directory / filename, filename)
+        return destination
