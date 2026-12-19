@@ -14,6 +14,7 @@ class CliTests(unittest.TestCase):
             root = Path(temporary)
             data = root / "data"
 
+            # 실제 명령의 출력과 종료 코드를 함께 확인한다.
             def run(*args, input_text=None, expected=0):
                 result = subprocess.run(
                     [sys.executable, "-m", "budget_app", "-data-dir", str(data), *args],

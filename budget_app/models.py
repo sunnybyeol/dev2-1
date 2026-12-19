@@ -8,6 +8,7 @@ class AppError(ValueError):
     """사용자에게 해결 방법을 안내할 수 있는 오류."""
 
 
+# 실제 달력에 있는 날짜이며 YYYY-MM-DD 형식인지 확인한다.
 def valid_date(value: str) -> str:
     try:
         parsed = date.fromisoformat(value)
@@ -52,6 +53,7 @@ def parse_tags(value: str | None) -> tuple[str, ...]:
     return tuple(dict.fromkeys(tag.strip() for tag in (value or "").split(",") if tag.strip()))
 
 
+# 저장할 거래의 필드와 기본값을 정의한다.
 @dataclass(frozen=True)
 class Transaction:
     id: str

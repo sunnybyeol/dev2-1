@@ -39,8 +39,9 @@ def date_filters(parser: Parser) -> None:
     parser.add_argument("-to", "--to", dest="end", help="종료 날짜 YYYY-MM-DD")
 
 
+# 명령별 옵션을 등록해 입력 형식을 한곳에서 관리한다.
 def build_parser() -> Parser:
-    parser = configure(Parser(prog="python -m budget_app", add_help=False,
+    parser = configure(Parser(prog="py -3 -m budget_app", add_help=False,
                               description="파일에 저장하는 용돈 기입장"), root=True)
     commands = parser.add_subparsers(dest="command", required=True)
     subcommand(commands, "add", "거래를 대화형으로 추가")
@@ -96,6 +97,7 @@ def build_parser() -> Parser:
     return parser
 
 
+# 입력받은 값을 서비스에 전달해 검증과 저장을 맡긴다.
 def interactive_add(service: BudgetService) -> None:
     today = date.today().isoformat()
     date_value = input(f"날짜 YYYY-MM-DD [{today}]: ").strip() or today

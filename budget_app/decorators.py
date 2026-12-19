@@ -7,6 +7,7 @@ from typing import Callable
 from .models import AppError
 
 
+# 명령에서 발생한 입력 및 파일 오류를 같은 방식으로 안내한다.
 def handle_errors(function: Callable) -> Callable:
     @wraps(function)
     def wrapper(*args, **kwargs) -> int:

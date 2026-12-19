@@ -18,6 +18,7 @@ def import_csv(service: BudgetService, path: Path) -> tuple[int, int, list[str]]
         reader = csv.DictReader(source)
         if not reader.fieldnames or not set(COLUMNS[:4]).issubset(reader.fieldnames):
             raise AppError("CSV 헤더에 date,type,category,amount가 필요합니다.")
+        # 잘못된 행은 건너뛰고 행 번호와 오류를 모은다.
         for number, row in enumerate(reader, 2):
             try:
                 service.create(row.get("date") or "", row.get("type") or "",
@@ -35,6 +36,7 @@ def export_csv(items: Iterator[Transaction], path: Path, data_dir: Path) -> int:
                   ("transactions.jsonl", "categories.jsonl", "budgets.jsonl", "recurring.jsonl") }
     if path.resolve() in protected:
         raise AppError("저장 데이터 파일을 CSV 출력 경로로 사용할 수 없습니다. 다른 경로를 지정하세요.")
+    # 출력이 끝난 임시 파일을 교체해 불완전한 CSV를 남기지 않는다.
     temporary = None
     count = 0
     try:

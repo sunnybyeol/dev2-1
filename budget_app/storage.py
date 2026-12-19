@@ -15,6 +15,7 @@ from .models import AppError, Transaction
 DEFAULT_CATEGORIES = ("food", "transport", "rent", "salary", "etc")
 
 
+# 임시 파일을 완성한 뒤 교체해 기존 데이터의 손상을 줄인다.
 def atomic_write(path: Path, lines: Iterable[dict]) -> None:
     """같은 폴더의 임시 파일을 완성한 뒤 교체해 중간 상태를 남기지 않는다."""
     temporary = None
@@ -69,6 +70,7 @@ class TransactionRepository:
         raise AppError(f"거래 ID {transaction_id}가 없습니다. list로 ID를 확인하세요.")
 
     def save(self, transaction: Transaction, replacing: str | None = None) -> None:
+        # 수정할 거래를 제외하고 최신순을 유지하며 새 값을 합친다.
         existing = (item for item in self.iter_transactions() if item.id != replacing)
         ordered = heapq.merge(existing, (transaction,), key=lambda item: item.order_key, reverse=True)
         self.file.replace(asdict(item) for item in ordered)
@@ -82,12 +84,14 @@ class DataStore:
     def __init__(self, directory: Path):
         self.directory = directory
         directory.mkdir(parents=True, exist_ok=True)
+        # 거래, 카테고리, 예산, 반복 규칙을 각각 다른 파일에 저장한다.
         initial = {
             "transactions.jsonl": (),
             "categories.jsonl": ({"name": name} for name in DEFAULT_CATEGORIES),
             "budgets.jsonl": (),
             "recurring.jsonl": (),
         }
+        # 기존 파일은 유지하고 없는 파일만 초기화한다.
         for name, rows in initial.items():
             path = directory / name
             if not path.exists():

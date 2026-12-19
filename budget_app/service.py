@@ -10,6 +10,7 @@ from .models import (AppError, Transaction, category_name, parse_tags, positive_
 from .storage import DataStore
 
 
+# CLI와 CSV가 같은 검증 및 저장 규칙을 사용하도록 묶는다.
 class BudgetService:
     def __init__(self, store: DataStore):
         self.store = store
@@ -42,6 +43,7 @@ class BudgetService:
 
     def create(self, date_value: str, kind: str, category: str, amount: object,
                memo: str = "", tags: str = "", recurring_key: str = "") -> Transaction:
+        # 검증된 값으로 거래를 만든 뒤 저장한다.
         item = Transaction("TX-" + uuid4().hex, transaction_type(kind), valid_date(date_value),
                            positive_amount(amount), self.require_category(category),
                            memo.strip(), parse_tags(tags), recurring_key)
@@ -81,6 +83,7 @@ class BudgetService:
             raise AppError("시작 날짜는 종료 날짜보다 늦을 수 없습니다.")
         wanted_category = category_name(category) if category else None
         wanted_type = transaction_type(kind) if kind else None
+        # 거래를 한 줄씩 읽어 조건에 맞는 항목만 반환한다.
         for item in self.store.transactions.iter_transactions():
             if start and item.date < start or end and item.date > end:
                 continue
@@ -110,6 +113,7 @@ class BudgetService:
             raise AppError("TOP 개수는 1 이상이어야 합니다.")
         income = expense = count = 0
         categories: dict[str, int] = {}
+        # 선택한 월의 거래를 읽어 수입과 지출을 합산한다.
         for item in self.store.transactions.iter_transactions():
             if not item.date.startswith(month + "-"):
                 continue

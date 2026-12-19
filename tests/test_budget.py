@@ -11,6 +11,7 @@ from budget_app.storage import DataStore
 
 class BudgetTests(unittest.TestCase):
     def setUp(self):
+        # 실제 저장 폴더에 영향을 주지 않도록 임시 폴더를 사용한다.
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.store = DataStore(self.root / "data")

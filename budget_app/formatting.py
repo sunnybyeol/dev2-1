@@ -5,6 +5,7 @@ import unicodedata
 from .models import Transaction
 
 
+# 한글과 영문이 콘솔에서 차지하는 폭의 차이를 반영한다.
 def display_width(text: str) -> int:
     return sum(0 if unicodedata.combining(char) else
                2 if unicodedata.east_asian_width(char) in ("W", "F") else 1
