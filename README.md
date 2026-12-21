@@ -4,17 +4,17 @@ Python 표준 라이브러리만 사용하는 콘솔 가계부입니다. 수입�
 
 ## 실행 방법
 
-Python 3.10 이상을 설치한 뒤 이 저장소 폴더에서 실행합니다. 별도 pip 설치는 필요 없습니다.
+Python 3.10 이상을 설치한 뒤 이 저장소 폴더에서 실행합니다.
 
-    py -3 -m budget_app -help
-    py -3 -m budget_app add
-    py -3 -m budget_app list -limit 5
+    py -m budget_app -help
+    py -m budget_app add
+    py -m budget_app list -limit 5
 
 Windows에서 각 명령 뒤에 -help를 붙이면 사용법을 볼 수 있습니다. 옵션은 -month와 --month처럼 두 표기를 모두 지원합니다.
 
 ## 프로그램 처리 흐름
 
-1. `py -3 -m budget_app add`를 실행하면 `budget_app/__main__.py`가 `cli.py`의 `main()`을 호출합니다. CLI는 명령과 옵션을 해석하고 저장 폴더를 정합니다.
+1. `py -m budget_app add`를 실행하면 `budget_app/__main__.py`가 `cli.py`의 `main()`을 호출합니다. CLI는 명령과 옵션을 해석하고 저장 폴더를 정합니다.
 2. `cli.py`의 `interactive_add()`가 날짜, 타입, 카테고리, 금액 등을 입력받아 `service.py`의 `BudgetService.create()`에 전달합니다. 대화형 입력과 CSV 가져오기에 같은 규칙을 적용하기 위한 구조입니다.
 3. `models.py`가 날짜와 금액 등을 검증하고, 서비스가 등록된 카테고리를 확인한 뒤 `Transaction`을 만듭니다. 잘못된 입력은 저장 전에 오류로 안내합니다.
 4. `storage.py`의 `TransactionRepository.save()`가 거래를 날짜와 ID 순으로 합쳐 `transactions.jsonl`에 저장합니다. 임시 파일에 쓴 뒤 교체해 쓰기 도중 기존 파일이 손상될 가능성을 줄입니다.
@@ -45,34 +45,34 @@ Windows에서 각 명령 뒤에 -help를 붙이면 사용법을 볼 수 있습�
 
 각 JSONL 파일은 UTF-8로 한 줄에 JSON 객체 하나를 저장합니다. 폴더를 바꾸려면 명령 앞에 -data-dir을 지정합니다.
 
-    py -3 -m budget_app -data-dir my-data list
+    py -m budget_app -data-dir my-data list
 
 ## 주요 명령
 
-    py -3 -m budget_app add
-    py -3 -m budget_app list -limit 10
-    py -3 -m budget_app search -from 2026-12-01 -to 2026-12-31 -type expense -category food -q 점심 -tag meal
-    py -3 -m budget_app summary -month 2026-12 -top 3
-    py -3 -m budget_app budget set -month 2026-12 -amount 500000
-    py -3 -m budget_app budget show -month 2026-12
-    py -3 -m budget_app category add -name coffee
-    py -3 -m budget_app category list
-    py -3 -m budget_app category remove -name coffee
+    py -m budget_app add
+    py -m budget_app list -limit 10
+    py -m budget_app search -from 2026-12-01 -to 2026-12-31 -type expense -category food -q 점심 -tag meal
+    py -m budget_app summary -month 2026-12 -top 3
+    py -m budget_app budget set -month 2026-12 -amount 500000
+    py -m budget_app budget show -month 2026-12
+    py -m budget_app category add -name coffee
+    py -m budget_app category list
+    py -m budget_app category remove -name coffee
 
 add는 날짜, 타입, 카테고리, 금액, 메모, 태그를 순서대로 입력받고 저장한 ID를 출력합니다. 날짜는 YYYY-MM-DD, 타입은 income 또는 expense, 금액은 양수 정수입니다. 사용 중인 카테고리는 삭제할 수 없습니다.
 
 수정은 옵션 방식으로 고정했습니다. list로 확인한 실제 ID를 넣으세요. 지정하지 않은 필드는 유지됩니다.
 
-    py -3 -m budget_app update -id TX-실제ID -amount 18000 -memo 점심
-    py -3 -m budget_app delete -id TX-실제ID
+    py -m budget_app update -id TX-실제ID -amount 18000 -memo 점심
+    py -m budget_app delete -id TX-실제ID
 
 summary는 총수입, 총지출, 잔액, 지출 카테고리 TOP N을 표시합니다. 예산이 있으면 사용률을 표시하고 초과 시 경고합니다.
 
 ## CSV 가져오기와 내보내기
 
-    py -3 -m budget_app export -out december.csv -month 2026-12
-    py -3 -m budget_app export -out range.csv -from 2026-12-01 -to 2026-12-31
-    py -3 -m budget_app import -from december.csv
+    py -m budget_app export -out december.csv -month 2026-12
+    py -m budget_app export -out range.csv -from 2026-12-01 -to 2026-12-31
+    py -m budget_app import -from december.csv
 
 내보내기는 월 또는 시작일과 종료일이 필요합니다. 가져오기는 등록된 카테고리만 허용하고 잘못된 행은 건너뛰며 건수를 표시합니다. CSV는 UTF-8, 헤더 포함 형식입니다.
 
@@ -94,16 +94,16 @@ summary는 총수입, 총지출, 잔액, 지출 카테고리 TOP N을 표시합�
 
 ### 1. 백업
 
-    py -3 -m budget_app backup
+    py -m budget_app backup
 
 data/backups에 시각과 고유 문자열이 붙은 ZIP 파일을 만듭니다. 복구할 때는 ZIP의 네 JSONL 파일을 새 폴더에 풀고 -data-dir로 그 폴더를 지정해 확인하세요. 기존 데이터를 덮어쓰기 전에 별도 백업을 보관하세요.
 
 ### 2. 반복 내역
 
-    py -3 -m budget_app recurring add -type expense -category rent -amount 500000 -day 1 -start 2026-12 -memo 월세
-    py -3 -m budget_app recurring list
-    py -3 -m budget_app recurring generate -month 2027-01
-    py -3 -m budget_app recurring remove -id RC-실제ID
+    py -m budget_app recurring add -type expense -category rent -amount 500000 -day 1 -start 2026-12 -memo 월세
+    py -m budget_app recurring list
+    py -m budget_app recurring generate -month 2027-01
+    py -m budget_app recurring remove -id RC-실제ID
 
 generate는 지정한 월에 시작된 규칙의 거래를 자동 생성합니다. 같은 규칙과 월은 중복 생성하지 않습니다. 해당 월에 지정일이 없으면 마지막 날을 사용합니다. 생성한 거래를 삭제한 뒤 다시 실행하면 다시 생성됩니다.
 
@@ -125,8 +125,112 @@ storage.py는 수정된 내용을 같은 폴더의 임시 파일에 기록하고
 - budget_app/decorators.py는 공통 오류 처리 데코레이터를 제공합니다.
 - budget_app/formatting.py는 콘솔 표를 출력합니다.
 
-거래 파일은 날짜와 ID 내림차순으로 저장합니다. iter_transactions()는 yield로 한 줄씩 읽으며 검색과 목록 출력에서 파일 전체를 메모리에 올리지 않습니다. handle_errors 데코레이터는 오류 원인과 해결 힌트를 출력하고 오류 종료 코드 1을 반환합니다. 정상 종료 코드는 0입니다.
+거래 파일은 날짜와 ID 내림차순으로 저장합니다. iter_transactions()는 yield로 한 줄씩 읽으며 검색과 목록 출력에서 파일 전체를 메모리에 올리지 않습니다. handle_errors 데코레이터는 오류 원인과 해결 힌트를 출력합니다. 종료 코드는 아래 표를 참고하세요.
 
 ## 테스트
 
-    py -3 -m unittest discover -s tests
+    py -m unittest discover -s tests
+
+## 실행 예시와 출력
+
+아래는 임시 저장 폴더에서 실행한 예시입니다. ID와 기본 날짜는 실행할 때마다 달라집니다.
+
+    py -m budget_app add
+
+날짜에 `2026-12-15`, 타입에 `expense`, 카테고리에 `food`, 금액에 `15000`, 메모에 `점심`, 태그에 `meal`을 입력하면 다음과 같이 저장됩니다.
+
+    [저장 완료] id=TX-26b87bc38b5148e1868e7cb10a414d14
+
+같은 방식으로 100,000원 수입을 등록한 후 예산과 요약을 조회한 결과입니다.
+
+    py -m budget_app budget set -month 2026-12 -amount 10000
+    [저장 완료] 2026-12 예산 10,000원
+    py -m budget_app budget show -month 2026-12
+    2026-12 | 10,000원
+    py -m budget_app summary -month 2026-12 -top 3
+    총 수입: 100,000원
+    총 지출: 15,000원
+    잔액: 85,000원
+    예산: 10,000원 (사용률 150.0%)
+    [경고] 예산을 5,000원 초과했습니다.
+    지출 TOP 3
+    1) food 15,000원
+
+`list`에서 ID를 확인하고 `update` 또는 `delete`에 전달합니다. `search -category food`는 해당 카테고리 거래를 조회하고, `export -out december.csv -month 2026-12`는 선택한 월을 CSV로 내보냅니다.
+
+## 오류와 종료 코드
+
+| 코드 | 의미 | 예시 |
+| --- | --- | --- |
+| 0 | 정상 완료 | 목록 조회 |
+| 2 | 입력 또는 옵션 오류 | `list -limit 0` |
+| 3 | 파일 읽기·쓰기, 인코딩 또는 CSV 구문 오류 | 없는 CSV 가져오기 |
+| 130 | 사용자 입력 중단 | 입력 중 Ctrl+C 또는 EOF |
+
+`decorators.py`의 `handle_errors`가 오류 종류에 맞는 힌트를 표준 오류로 출력합니다. 같은 데코레이터를 `cli.py`의 `main()`과 `execute()`에 적용해 옵션 해석과 명령 실행에서 재사용합니다. 반환값은 운영체제에 전달됩니다. PowerShell에서는 명령 실행 직후 `$LASTEXITCODE`로 확인할 수 있습니다.
+
+## 모듈 호출과 클래스 책임
+
+- `__main__.py`가 `cli.main()`을 호출하고 CLI가 옵션을 해석한 뒤 `execute()`에서 서비스를 호출합니다.
+- `service.py`는 `models.py`의 검증 함수와 거래 클래스를 사용하고 `storage.py`에 읽기와 쓰기를 요청합니다.
+- `exchange.py`는 CSV 행을 서비스의 거래 검증에 전달합니다. `formatting.py`는 전달받은 거래를 표시하고 `decorators.py`는 명령 오류를 안내합니다.
+
+| 클래스 | 책임 | 분리 이유 |
+| --- | --- | --- |
+| Transaction | 거래 필드와 정렬 키 표현 | 데이터 표현을 명령과 분리 |
+| BudgetService | 거래·예산·카테고리 규칙과 요약 | CLI와 CSV에 같은 규칙 적용 |
+| JsonLines | JSONL 행 읽기와 교체 | 파일 형식을 서비스에서 분리 |
+| TransactionRepository | 거래 검색·정렬·저장 | 거래 파일의 순서 유지 |
+| DataStore | 파일 초기화와 백업 | 저장 위치와 파일 연결을 한곳에서 관리 |
+| AppError | 입력 규칙 위반 설명 | 사용자 입력 오류를 구분 |
+
+카테고리는 `models.category_name()`에서 앞뒤 공백을 제거하고 `casefold()`로 정규화합니다. 빈 이름, 줄바꿈, 50자 초과 이름은 거부합니다. `BudgetService.add_category()`는 정규화된 이름으로 중복을 검사합니다.
+
+## 타입 힌트
+
+예를 들어 `valid_date(value: str) -> str`는 문자열 날짜를 받아 검증된 문자열을 반환한다는 뜻입니다. `search(...) -> Iterator[Transaction]`은 거래를 하나씩 반환한다는 뜻입니다. 편집기와 정적 검사 도구가 잘못된 인자나 반환값을 찾는 데 도움이 됩니다. 실행 시 입력 검증은 별도 함수가 수행합니다.
+
+## JSONL과 CSV 선택
+
+| 형식 | 장점 | 한계 | 사용 위치 |
+| --- | --- | --- | --- |
+| JSONL | 행별 처리, 태그 배열 등 구조 표현 | 스프레드시트에서 바로 보기 불편 | 내부 저장 |
+| CSV | 표 형태로 교환하기 쉽고 도구 지원이 넓음 | 쉼표와 줄바꿈 인용 처리 필요, 중첩 값 표현 제한 | 가져오기와 내보내기 |
+
+내부 거래에는 태그와 반복 키가 있어 JSONL을 사용합니다. CSV는 외부 표와 교환할 때 사용하며 태그는 쉼표로 구분합니다.
+
+## CSV 오류와 저장 정책
+
+필수 헤더는 date, type, category, amount이며 memo와 tags는 선택입니다. 중복 또는 알 수 없는 헤더는 거부합니다. 열 개수가 다르거나 값 검증에 실패한 행은 번호와 이유를 출력하고 건너뜁니다.
+
+`exchange.import_csv()`는 검증된 거래를 임시 목록에 모읍니다. 파일 읽기나 CSV 구문 분석이 실패하면 저장을 시작하지 않습니다. 읽기가 끝나면 `TransactionRepository.add_many()`가 기존 거래와 합쳐 임시 파일에 쓰고 교체합니다. 교체 전 쓰기 실패 시 기존 파일이 유지됩니다. 정상 행과 값 오류 행이 섞이면 정상 행만 저장합니다. 같은 CSV를 다시 가져오면 새 거래가 추가되므로 중복 여부를 확인하세요.
+
+## 저장 충돌과 복구
+
+`atomic_write()`는 같은 폴더에 임시 파일을 쓰고 flush와 fsync 후 os.replace로 교체합니다. 파일 하나의 교체가 완료되기 전에는 기존 파일을 유지합니다. 여러 파일을 하나의 작업으로 묶는 기능과 동시 실행 잠금은 없습니다. 두 프로그램이 동시에 같은 폴더에 쓰면 나중에 교체한 내용이 앞선 변경을 덮어쓸 수 있으므로 한 번에 하나만 실행하세요.
+
+1. `py -m budget_app backup`으로 ZIP 백업을 만듭니다.
+2. 복구할 ZIP의 네 JSONL 파일을 새 폴더 `restore-data`에 풉니다.
+3. `py -m budget_app -data-dir restore-data list`와 `category list`를 같은 폴더 옵션으로 실행해 거래와 카테고리를 확인합니다.
+4. `py -m budget_app -data-dir restore-data budget show`로 예산도 확인합니다. 기본 폴더를 교체하려면 먼저 기존 폴더를 별도 보관한 뒤 복구 파일을 복사하세요.
+
+초기화는 `DataStore.__init__()`에서 없는 파일만 생성합니다. 거래·예산·반복 규칙 파일은 비어 있고 카테고리 파일에는 기본 이름이 들어갑니다. 기존 파일이 손상되었을 때 자동으로 덮어쓰지 않으므로 백업에서 복구하세요.
+
+## 대용량 처리와 측정
+
+`iter_transactions()`는 한 줄씩 읽고 `search()`는 조건에 맞는 거래를 반환합니다. 날짜 내림차순을 이용해 시작일보다 오래된 거래를 만나면 검색을 멈춥니다. 색인이 없어 전체 기간 검색과 ID 조회는 최대 전체 파일을 읽습니다. 저장도 기존 파일을 다시 쓰며 CSV 가져오기는 새 거래를 메모리에 모아 정렬합니다.
+
+    py -m tools.benchmark -count 100000
+
+Windows에서 임시 거래 10만 건으로 측정한 예시입니다. tracemalloc을 사용한 측정이며 시간과 메모리는 환경에 따라 달라집니다.
+
+    스트리밍 검색: 결과 100건, 1.74초, 최대 0.17 MiB
+    전체 목록 적재 후 검색: 결과 100건, 1.91초, 최대 44.58 MiB
+
+거래가 더 많아지면 날짜와 ID 색인이 있는 SQLite 저장소를 검토할 수 있습니다. 현재 구현에는 색인이 없으며, JSONL을 유지한다면 날짜별 파일 분할이나 별도 색인 갱신 비용도 고려해야 합니다.
+
+## 보완 테스트
+
+    py -m unittest discover -s tests -v
+
+`tests/test_import_and_errors.py`에서 중복 헤더, 잘못된 행, 깨진 CSV의 기존 파일 유지, 종료 코드를 확인합니다. 테스트와 성능 도구는 임시 폴더를 사용합니다.

@@ -13,11 +13,15 @@ def handle_errors(function: Callable) -> Callable:
     def wrapper(*args, **kwargs) -> int:
         try:
             return function(*args, **kwargs)
-        except (ValueError, TypeError, KeyError, OSError, UnicodeError, csv.Error) as error:
-            print(f"[오류] {error}", file=sys.stderr)
-            print("[힌트] 입력값과 파일 경로를 확인하세요. 명령별 -help로 사용법을 볼 수 있습니다.", file=sys.stderr)
-            return 1
         except (EOFError, KeyboardInterrupt):
-            print("\n[오류] 입력이 중단되었습니다. 명령을 다시 실행하세요.", file=sys.stderr)
-            return 1
+            print("입력이 중단되었습니다. 명령을 다시 실행하세요.", file=sys.stderr)
+            return 130
+        except (OSError, UnicodeError, csv.Error) as error:
+            print(f"[파일 오류] {error}", file=sys.stderr)
+            print("[힌트] 파일 경로, 접근 권한, UTF-8 인코딩과 CSV 형식을 확인하세요.", file=sys.stderr)
+            return 3
+        except (ValueError, TypeError, KeyError) as error:
+            print(f"[입력 오류] {error}", file=sys.stderr)
+            print("[힌트] 날짜, 금액, 카테고리와 명령 옵션을 확인하세요. -help로 사용법을 볼 수 있습니다.", file=sys.stderr)
+            return 2
     return wrapper

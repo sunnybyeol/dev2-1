@@ -47,7 +47,7 @@ class JsonLines:
                     if not isinstance(row, dict):
                         raise ValueError
                 except ValueError:
-                    raise AppError(f"{self.path.name} {number}번째 줄을 읽을 수 없습니다. 백업 파일을 확인하세요.") from None
+                    raise OSError(f"{self.path.name} {number}번째 줄을 읽을 수 없습니다. 백업 파일을 확인하세요.") from None
                 yield row
 
     def replace(self, rows: Iterable[dict]) -> None:
@@ -61,7 +61,11 @@ class TransactionRepository:
     def iter_transactions(self) -> Iterator[Transaction]:
         # 파일 자체가 최신순이므로 한 줄씩 읽어도 출력 순서가 유지된다.
         for row in self.file.rows():
-            yield Transaction.from_record(row)
+            try:
+                item = Transaction.from_record(row)
+            except (TypeError, KeyError, ValueError) as error:
+                raise OSError("거래 저장 형식이 올바르지 않습니다. 백업을 확인하세요.") from error
+            yield item
 
     def find(self, transaction_id: str) -> Transaction:
         for transaction in self.iter_transactions():
@@ -73,6 +77,15 @@ class TransactionRepository:
         # 수정할 거래를 제외하고 최신순을 유지하며 새 값을 합친다.
         existing = (item for item in self.iter_transactions() if item.id != replacing)
         ordered = heapq.merge(existing, (transaction,), key=lambda item: item.order_key, reverse=True)
+        self.file.replace(asdict(item) for item in ordered)
+
+    def add_many(self, transactions: Iterable[Transaction]) -> None:
+        # 가져온 거래만 정렬하고 기존 거래와 합쳐 파일을 한 번 교체한다.
+        additions = sorted(transactions, key=lambda item: item.order_key, reverse=True)
+        if not additions:
+            return
+        ordered = heapq.merge(self.iter_transactions(), additions,
+                              key=lambda item: item.order_key, reverse=True)
         self.file.replace(asdict(item) for item in ordered)
 
     def delete(self, transaction_id: str) -> None:

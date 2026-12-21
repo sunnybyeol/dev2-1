@@ -43,12 +43,16 @@ class BudgetService:
 
     def create(self, date_value: str, kind: str, category: str, amount: object,
                memo: str = "", tags: str = "", recurring_key: str = "") -> Transaction:
-        # 검증된 값으로 거래를 만든 뒤 저장한다.
-        item = Transaction("TX-" + uuid4().hex, transaction_type(kind), valid_date(date_value),
-                           positive_amount(amount), self.require_category(category),
-                           memo.strip(), parse_tags(tags), recurring_key)
+        item = self.prepare_transaction(date_value, kind, category, amount, memo, tags, recurring_key)
         self.store.transactions.save(item)
         return item
+
+    def prepare_transaction(self, date_value: str, kind: str, category: str, amount: object,
+                            memo: str = "", tags: str = "", recurring_key: str = "") -> Transaction:
+        # 저장 전에 검증만 수행해 CSV 전체를 읽은 뒤 한 번에 저장할 수 있다.
+        return Transaction("TX-" + uuid4().hex, transaction_type(kind), valid_date(date_value),
+                           positive_amount(amount), self.require_category(category),
+                           memo.strip(), parse_tags(tags), recurring_key)
 
     def update(self, transaction_id: str, changes: dict) -> Transaction:
         old = self.store.transactions.find(transaction_id)
@@ -85,7 +89,10 @@ class BudgetService:
         wanted_type = transaction_type(kind) if kind else None
         # 거래를 한 줄씩 읽어 조건에 맞는 항목만 반환한다.
         for item in self.store.transactions.iter_transactions():
-            if start and item.date < start or end and item.date > end:
+            # 날짜 내림차순이므로 시작일보다 오래된 거래부터는 읽기를 멈춘다.
+            if start and item.date < start:
+                break
+            if end and item.date > end:
                 continue
             if wanted_category and item.category != wanted_category:
                 continue

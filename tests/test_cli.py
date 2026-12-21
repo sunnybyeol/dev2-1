@@ -34,7 +34,7 @@ class CliTests(unittest.TestCase):
             run("update", "-id", transaction_id, "-amount", "6000")
             run("budget", "set", "-month", "2026-12", "-amount", "5000")
             self.assertIn("6,000", run("summary", "-month", "2026-12"))
-            run("category", "remove", "-name", "coffee", expected=1)
+            run("category", "remove", "-name", "coffee", expected=2)
             output = root / "export.csv"
             run("export", "-out", str(output), "-month", "2026-12")
             self.assertTrue(output.is_file())
@@ -47,7 +47,7 @@ class CliTests(unittest.TestCase):
             run("backup")
             self.assertEqual(len(list((data / "backups").glob("*.zip"))), 1)
             run("delete", "-id", transaction_id)
-            run("delete", "-id", transaction_id, expected=1)
+            run("delete", "-id", transaction_id, expected=2)
 
 
 if __name__ == "__main__":
