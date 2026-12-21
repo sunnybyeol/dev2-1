@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="565" viewBox="0 0 900 565" role="img" aria-labelledby="title desc">
+  <title id="title">용돈 기입장 프로그램 처리 흐름</title>
+  <desc id="desc">명령 입력이 CLI와 서비스 검증을 거쳐 저장 또는 조회로 나뉘고 결과가 콘솔에 출력된다.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#55708b"/></marker>
+  </defs>
+  <rect width="900" height="565" rx="18" fill="#f3f7fb"/>
+  <g font-family="Malgun Gothic, Noto Sans KR, sans-serif" text-anchor="middle">
+    <text x="450" y="35" font-size="23" font-weight="700" fill="#18324b">용돈 기입장 처리 흐름</text>
+    <g stroke="#55708b" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+      <path d="M450 101 V123"/>
+      <path d="M450 181 V203"/>
+      <path d="M450 265 V281 H220 V301"/>
+      <path d="M450 265 V281 H680 V301"/>
+      <path d="M220 368 V391"/>
+      <path d="M680 368 V391"/>
+      <path d="M220 457 V477 H450 V497"/>
+      <path d="M680 457 V477 H450 V497"/>
+    </g>
+    <g stroke-width="1.5">
+      <rect x="265" y="48" width="370" height="53" rx="10" fill="#dceafe" stroke="#7ca5dc"/>
+      <rect x="265" y="123" width="370" height="58" rx="10" fill="#e5edfa" stroke="#91a8c9"/>
+      <rect x="265" y="203" width="370" height="62" rx="10" fill="#e4f3ea" stroke="#80b698"/>
+      <rect x="40" y="301" width="360" height="67" rx="10" fill="#fff1d9" stroke="#d3a65c"/>
+      <rect x="500" y="301" width="360" height="67" rx="10" fill="#dceafe" stroke="#7ca5dc"/>
+      <rect x="40" y="391" width="360" height="66" rx="10" fill="#fff8ea" stroke="#d3a65c"/>
+      <rect x="500" y="391" width="360" height="66" rx="10" fill="#edf4ff" stroke="#7ca5dc"/>
+      <rect x="265" y="497" width="370" height="52" rx="10" fill="#d9eee6" stroke="#80b698"/>
+    </g>
+    <g fill="#18324b" font-size="17" font-weight="700">
+      <text x="450" y="70">1. 사용자 명령</text>
+      <text x="450" y="145">2. 명령 해석</text>
+      <text x="450" y="226">3. 서비스와 입력 검증</text>
+      <text x="220" y="326">4A. 거래 추가·수정</text>
+      <text x="680" y="326">4B. 목록·검색·요약</text>
+      <text x="220" y="415">거래 파일 갱신</text>
+      <text x="680" y="415">파일을 읽어 조건 적용</text>
+      <text x="450" y="520">5. 결과를 콘솔에 표시</text>
+    </g>
+    <g fill="#38546d" font-size="14">
+      <text x="450" y="90">py -m budget_app add / search</text>
+      <text x="450" y="167">__main__.py → cli.py</text>
+      <text x="450" y="248">service.py · models.py</text>
+      <text x="220" y="350">검증된 거래를 저장소로 전달</text>
+      <text x="680" y="350">조건에 맞는 거래를 가져옴</text>
+      <text x="220" y="438">storage.py → transactions.jsonl</text>
+      <text x="680" y="438">storage.py → service.py</text>
+      <text x="450" y="539">저장 완료 메시지 또는 조회 결과</text>
+    </g>
+  </g>
+</svg>
+

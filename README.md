@@ -14,6 +14,12 @@ Windows에서 각 명령 뒤에 -help를 붙이면 사용법을 볼 수 있습�
 
 ## 프로그램 처리 흐름
 
+아래 그림은 명령을 입력한 뒤 거래를 저장하거나 조회하는 흐름입니다. 왼쪽은 파일을 갱신하고 오른쪽은 저장된 거래를 읽습니다.
+
+![용돈 기입장 프로그램 처리 흐름](img/processing-flow.svg)
+
+
+
 1. `py -m budget_app add`를 실행하면 `budget_app/__main__.py`가 `cli.py`의 `main()`을 호출합니다. CLI는 명령과 옵션을 해석하고 저장 폴더를 정합니다.
 2. `cli.py`의 `interactive_add()`가 날짜, 타입, 카테고리, 금액 등을 입력받아 `service.py`의 `BudgetService.create()`에 전달합니다. 대화형 입력과 CSV 가져오기에 같은 규칙을 적용하기 위한 구조입니다.
 3. `models.py`가 날짜와 금액 등을 검증하고, 서비스가 등록된 카테고리를 확인한 뒤 `Transaction`을 만듭니다. 잘못된 입력은 저장 전에 오류로 안내합니다.
@@ -234,3 +240,33 @@ Windows에서 임시 거래 10만 건으로 측정한 예시입니다. tracemall
     py -m unittest discover -s tests -v
 
 `tests/test_import_and_errors.py`에서 중복 헤더, 잘못된 행, 깨진 CSV의 기존 파일 유지, 종료 코드를 확인합니다. 테스트와 성능 도구는 임시 폴더를 사용합니다.
+
+## 참고 저장소 비교와 추가 기능
+
+[참고 저장소](https://github.com/jongkyubae92/Budget-App)의 명령과 모듈 구성을 비교했습니다. 기존 거래 관리, CSV, 백업, 반복 거래는 이미 지원합니다. 아래 기능을 기존 구조에 맞춰 추가했습니다.
+
+| 기능 | 사용 방법 | 구현 위치 |
+| --- | --- | --- |
+| 입력 재시도 | `add`에서 잘못된 날짜·타입·카테고리·금액을 다시 입력 | `cli.py`의 `ask_valid()` |
+| 검색 건수 제한 | `search -category food -limit 5` | `cli.py`의 검색 분기 |
+| 예산 목록 | `budget list` 또는 `budget show` | `cli.py`의 예산 명령 |
+| 실행 시간 | `summary -month 2026-12 -time` | `decorators.py`의 `timed()` |
+| 실행 로그 | 명령 종료 후 저장 폴더의 `app.log`에 시각, 명령, 종료 코드 기록 | `decorators.py`의 `log_execution()` |
+
+    py -m budget_app search -category food -limit 5
+    py -m budget_app budget list
+    py -m budget_app summary -month 2026-12 -time
+
+로그에는 거래 금액과 메모를 기록하지 않습니다. 로그 쓰기가 실패하면 경고를 표시하며 명령 결과는 유지합니다.
+
+## 실행 화면
+
+실제 테스트와 예제 명령을 임시 폴더에서 실행해 표시한 화면입니다. 개인 거래 데이터는 사용하지 않았습니다.
+
+![자동 테스트 결과](img/01-tests.jpg)
+
+![명령 실행 결과](img/02-commands.jpg)
+
+Windows에서 다음 명령으로 검증 결과 창을 다시 열 수 있습니다. Tkinter가 포함된 Python 설치가 필요합니다.
+
+    py -m tools.test_report

@@ -5,10 +5,10 @@ from datetime import date
 from itertools import islice
 from pathlib import Path
 
-from .decorators import handle_errors
+from .decorators import handle_errors, log_execution, timed
 from .exchange import export_csv, import_csv
 from .formatting import print_transactions
-from .models import AppError, valid_month
+from .models import AppError, valid_month, valid_date, transaction_type, positive_amount
 from .service import BudgetService
 from .storage import DataStore
 
@@ -20,6 +20,8 @@ class Parser(argparse.ArgumentParser):
 
 def configure(parser: Parser, root: bool = False) -> Parser:
     parser.add_argument("-h", "-help", "--help", action="help", help="사용법 표시")
+    parser.add_argument("-time", "--time", action="store_true", default=False if root else argparse.SUPPRESS,
+                        help="명령 실행 시간 표시")
     parser.add_argument("-data-dir", "--data-dir", type=Path,
                         default=Path("data") if root else argparse.SUPPRESS,
                         help="JSONL 저장 폴더 (기본값 data)")
@@ -48,6 +50,7 @@ def build_parser() -> Parser:
     listing = subcommand(commands, "list", "최신 거래 조회")
     option(listing, "limit", type=int, default=20, help="표시할 최대 건수")
     search = subcommand(commands, "search", "조건에 맞는 거래 조회")
+    option(search, "limit", type=int, help="표시할 최대 건수")
     date_filters(search)
     for name in ("category", "type", "q", "tag"):
         option(search, name)
@@ -67,6 +70,8 @@ def build_parser() -> Parser:
     option(budget_set, "amount", required=True)
     budget_show = subcommand(budget_commands, "show", "예산 조회")
     option(budget_show, "month")
+    budget_list = subcommand(budget_commands, "list", "월 예산 목록")
+    option(budget_list, "month")
     category = subcommand(commands, "category", "카테고리 관리")
     category_commands = category.add_subparsers(dest="action", required=True)
     cat_add = subcommand(category_commands, "add", "카테고리 추가")
@@ -98,14 +103,24 @@ def build_parser() -> Parser:
 
 
 # 입력받은 값을 서비스에 전달해 검증과 저장을 맡긴다.
+def ask_valid(label, validate, default=None):
+    """잘못 입력한 항목만 다시 입력받는다."""
+    while True:
+        value = input(label).strip()
+        try:
+            return validate(value or default or "")
+        except AppError as error:
+            print(f"[오류] {error}")
+
+
 def interactive_add(service: BudgetService) -> None:
     today = date.today().isoformat()
-    date_value = input(f"날짜 YYYY-MM-DD [{today}]: ").strip() or today
-    kind = input("타입 (income/expense): ")
+    date_value = ask_valid(f"날짜 YYYY-MM-DD [{today}]: ", valid_date, today)
+    kind = ask_valid("타입 (income/expense): ", transaction_type)
     print("카테고리:", ", ".join(service.categories()) or "없음")
-    category = input("카테고리: ")
-    amount = input("금액 (양수 정수): ")
-    memo = input("메모 (선택): ")
+    category = ask_valid("카테고리: ", service.require_category)
+    amount = ask_valid("금액 (양수 정수): ", positive_amount)
+    memo = input("메모 (선택): ").strip()
     tags = input("태그 (쉼표 구분, 선택): ")
     item = service.create(date_value, kind, category, amount, memo, tags)
     print(f"[저장 완료] id={item.id}")
@@ -130,6 +145,8 @@ def show_summary(service: BudgetService, month: str, top: int) -> None:
             print(f"{index}) {category} {amount:,}원")
 
 
+@timed
+@log_execution
 @handle_errors
 def execute(args: argparse.Namespace) -> int:
     store = DataStore(args.data_dir)
@@ -142,7 +159,10 @@ def execute(args: argparse.Namespace) -> int:
             raise AppError("limit은 1 이상이어야 합니다.")
         print_transactions(islice(service.search(), args.limit))
     elif command == "search":
-        print_transactions(service.search(args.start, args.end, args.category, args.type, args.q, args.tag))
+        if args.limit is not None and args.limit <= 0:
+            raise AppError("limit은 1 이상이어야 합니다.")
+        matches = service.search(args.start, args.end, args.category, args.type, args.q, args.tag)
+        print_transactions(islice(matches, args.limit) if args.limit is not None else matches)
     elif command == "summary":
         show_summary(service, args.month, args.top)
     elif command == "update":
