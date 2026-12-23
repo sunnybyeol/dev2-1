@@ -14,6 +14,64 @@ Python 표준 라이브러리만 사용하는 콘솔 가계부입니다. 수입�
 | 오류는 어떻게 확인하나 | [오류와 종료 코드](#오류와-종료-코드) |
 | 기능을 어떻게 검증했나 | [보완 테스트](#보완-테스트) |
 
+## 명령 목록
+
+저장소 폴더에서 `py -m budget_app` 뒤에 아래 명령을 붙입니다. 예시는 연습용 `demo-data` 폴더를 사용합니다. `-data-dir`을 생략하면 기본 `data` 폴더를 사용합니다.
+
+| 명령 | 주요 옵션 | 설명 |
+| --- | --- | --- |
+| `add` | 없음 | 날짜, 타입, 카테고리, 금액, 메모, 태그를 입력해 거래 추가 |
+| `list` | `-limit N` | 최신 거래 조회, 기본 20건 |
+| `search` | `-from`, `-to`, `-category`, `-type`, `-q`, `-tag`, `-limit` | 조건을 조합해 거래 검색 |
+| `update` | `-id ID`, `-date`, `-type`, `-category`, `-amount`, `-memo`, `-tags` | 지정한 거래의 필드 수정 |
+| `delete` | `-id ID` | 지정한 거래 삭제 |
+| `summary` | `-month YYYY-MM`, `-top N` | 월별 수입·지출·잔액과 지출 상위 항목 조회 |
+| `budget set` | `-month YYYY-MM`, `-amount 금액` | 월 예산 저장 |
+| `budget show`, `budget list` | `-month YYYY-MM` 선택 | 한 달 또는 전체 예산 조회 |
+| `category add` | `-name 이름` 선택 | 카테고리 추가, 이름 생략 시 입력 |
+| `category list` | 없음 | 카테고리 조회 |
+| `category remove` | `-name 이름` | 사용하지 않는 카테고리 삭제 |
+| `export` | `-out 파일`, `-month YYYY-MM` 또는 `-from`과 `-to` | 거래를 CSV로 내보내기 |
+| `import` | `-from 파일` | CSV에서 거래 가져오기 |
+| `backup` | 없음 | 저장 파일을 ZIP으로 백업 |
+| `recurring add` | `-type`, `-category`, `-amount`, `-day`, 선택 `-start`, `-memo`, `-tags` | 월 반복 규칙 추가 |
+| `recurring list` | 없음 | 반복 규칙 조회 |
+| `recurring generate` | `-month YYYY-MM` | 해당 월의 반복 거래 생성 |
+| `recurring remove` | `-id ID` | 반복 규칙 삭제 |
+
+날짜 옵션은 `YYYY-MM-DD`, 월은 `YYYY-MM` 형식입니다. 타입은 `income` 또는 `expense`입니다. `-help`는 전체 또는 개별 명령의 사용법을 표시합니다. `-time`을 붙이면 실행 시간을 확인할 수 있습니다. 긴 옵션 표기인 `--limit`, `--month` 등도 사용할 수 있습니다.
+
+### 명령 사용 예시
+
+~~~powershell
+py -m budget_app -help
+py -m budget_app add -help
+py -m budget_app -data-dir demo-data category list
+py -m budget_app -data-dir demo-data category add -name coffee
+py -m budget_app -data-dir demo-data add
+py -m budget_app -data-dir demo-data list -limit 5
+py -m budget_app -data-dir demo-data search -category food -limit 5
+py -m budget_app -data-dir demo-data summary -month 2026-12 -top 3 -time
+py -m budget_app -data-dir demo-data budget set -month 2026-12 -amount 500000
+py -m budget_app -data-dir demo-data budget show -month 2026-12
+py -m budget_app -data-dir demo-data export -out december.csv -month 2026-12
+py -m budget_app -data-dir demo-data backup
+~~~
+
+`update`와 `delete`에는 `list`에서 확인한 실제 거래 ID를 넣습니다. `delete`는 실행하면 거래를 삭제하므로 필요하면 먼저 백업하세요. `import`는 같은 CSV를 다시 가져오면 거래가 중복될 수 있습니다.
+
+~~~powershell
+py -m budget_app -data-dir demo-data update -id TX-실제ID -amount 18000 -memo 점심
+py -m budget_app -data-dir demo-data delete -id TX-실제ID
+py -m budget_app -data-dir demo-data import -from december.csv
+py -m budget_app -data-dir demo-data recurring add -type expense -category rent -amount 500000 -day 1 -start 2026-12
+py -m budget_app -data-dir demo-data recurring list
+py -m budget_app -data-dir demo-data recurring generate -month 2027-01
+py -m budget_app -data-dir demo-data recurring remove -id RC-실제ID
+~~~
+
+반복 규칙과 거래 ID는 조회 결과에 표시된 값으로 바꾸세요. `category remove -name coffee`는 해당 카테고리를 사용하는 거래나 규칙이 없는지 확인한 뒤 실행하세요.
+
 ## 따라 하기
 
 Windows PowerShell에서 저장소 폴더로 이동합니다. 아래 예시는 실제 기록과 섞이지 않도록 `demo-data`라는 별도 폴더를 사용합니다. 이 폴더는 처음 명령을 실행할 때 만들어집니다. 기본 저장 폴더를 쓰려면 `-data-dir demo-data`를 생략하세요.
