@@ -442,6 +442,6 @@ Windows에서 임시 거래 10만 건으로 측정한 예시입니다. tracemall
 
 ![명령 실행 결과](img/02-commands.jpg)
 
-Windows에서 다음 명령으로 검증 결과 창을 다시 열 수 있습니다. Tkinter가 포함된 Python 설치가 필요합니다.
+Windows에서 다음 명령으로 검증 결과 창을 다시 열 수 있습니다.
 
     py -m tools.test_report
